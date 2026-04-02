@@ -1,0 +1,20 @@
+services:
+  web-proxy:
+    build: .
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+      - "${SOCKS5_PORT:-1080}:1080"
+    volumes:
+      - ./certs:/certs
+      - ./bypass.txt:/bypass.txt:ro
+    environment:
+      - WEB_PROXY_USER=${WEB_PROXY_USER:-}
+      - WEB_PROXY_PASS=${WEB_PROXY_PASS:-}
+    command:
+      - "-http-addr=:8080"
+      - "-socks5-addr=:1080"
+      - "-ca-dir=/certs"
+      - "-bypass-file=/bypass.txt"
+      - "-auth=${WEB_PROXY_AUTH:-false}"
+      - "-log-level=${LOG_LEVEL:-info}"
+    restart: unless-stopped
